@@ -1,0 +1,911 @@
+% Exam 2 Review -- Metropolis beamer slides
+% Compile: pdflatex exam-2-review.tex (x2)
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+\metroset{block=fill, numbering=fraction, progressbar=frametitle}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{listings}
+
+\lstdefinestyle{pc}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{mRed}\bfseries,
+  commentstyle=\color{mGreen}\itshape,
+  morecomment=[l]{//},
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible,
+  morekeywords={for,each,to,do,if,then,else,return,and,or,not,max,min,while}
+}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ---- colors -------------------------------------------------------------
+\definecolor{mLightBlue}{HTML}{4C72B0}
+\definecolor{mGreen}{HTML}{55A868}
+\definecolor{mRed}{HTML}{C44E52}
+\definecolor{mGray}{HTML}{BFBFBF}
+\definecolor{mOrange}{HTML}{DD8452}
+\setbeamercolor{alerted text}{fg=mRed}
+
+\newcommand{\answer}[1]{\begin{alertblock}{Answer}#1\end{alertblock}}
+\newcommand{\tf}[1]{\begin{center}\Large #1\\[0.6em] True or false?\end{center}}
+
+\tikzset{
+  vtx/.style={draw, circle, minimum size=7mm, inner sep=0pt, font=\small,
+              fill=mLightBlue!15},
+  arc/.style={thick, -{Stealth[length=2.3mm]}},
+  edg/.style={thick, mGray!70!black},
+  wt/.style={fill=white, inner sep=1pt, font=\scriptsize},
+  tree/.style={line width=2pt, mGreen},
+}
+
+% Q5 DAG
+\newcommand{\qfivedag}{%
+  \node[vtx] (a) at (0,1)    {$a$};
+  \node[vtx] (f) at (0,-1)   {$f$};
+  \node[vtx] (b) at (2,1.6)  {$b$};
+  \node[vtx] (c) at (2,0)    {$c$};
+  \node[vtx] (g) at (2,-1.6) {$g$};
+  \node[vtx] (d) at (4,0.8)  {$d$};
+  \node[vtx] (e) at (6,0)    {$e$};
+  \foreach \u/\v in {a/b, a/c, b/d, c/d, d/e, f/c, f/g, g/e}
+    \draw[arc] (\u) -- (\v);
+}
+
+% Q6/Q7 directed graph. Arguments: fills for {a,b,c}, {d,e}, {f}, {g,h,i}.
+\newcommand{\sccgraph}[4]{%
+  \node[vtx, #1] (a) at (0,1)   {$a$};
+  \node[vtx, #1] (b) at (1.5,2) {$b$};
+  \node[vtx, #1] (c) at (1.5,0) {$c$};
+  \node[vtx, #2] (d) at (3,0)   {$d$};
+  \node[vtx, #2] (e) at (4.5,0) {$e$};
+  \node[vtx, #3] (f) at (4.5,2) {$f$};
+  \node[vtx, #4] (g) at (6,1)   {$g$};
+  \node[vtx, #4] (h) at (7.5,2) {$h$};
+  \node[vtx, #4] (i) at (7.5,0) {$i$};
+  \foreach \u/\v in {a/b, b/c, c/a, c/d, b/f, e/g, f/g, g/h, h/i, i/g, e/f}
+    \draw[arc] (\u) -- (\v);
+  \draw[arc] (d) to[bend left=25] (e);
+  \draw[arc] (e) to[bend left=25] (d);
+  \draw[arc] (a) to[bend right=12] (f);
+}
+
+% Q10/Q11 layout
+\newcommand{\sixnodes}{%
+  \node[vtx] (a) at (0,1) {$a$};
+  \node[vtx] (b) at (2,2) {$b$};
+  \node[vtx] (c) at (2,0) {$c$};
+  \node[vtx] (d) at (4,1) {$d$};
+  \node[vtx] (e) at (6,2) {$e$};
+  \node[vtx] (f) at (6,0) {$f$};
+}
+
+% Q13 weighted graph. Argument: style for MST edges.
+\newcommand{\mstgraph}[1]{%
+  \foreach \n/\x/\y in {a/0/2, b/2/2, c/4/2, d/6/2, e/0/0, f/2/0, g/4/0, h/6/0}
+    \node[vtx] (\n) at (\x,\y) {$\n$};
+  \foreach \u/\v/\w/\t in {a/b/4/1, a/e/8/0, b/e/11/0, b/c/7/0, b/f/2/1,
+                           c/f/6/1, c/d/3/1, c/g/9/0, d/g/5/1, d/h/12/1,
+                           e/f/1/1, f/g/10/0, g/h/13/0} {
+    \ifnum\t=1 \draw[edg, #1] (\u) -- node[wt] {\w} (\v);
+    \else \draw[edg] (\u) -- node[wt] {\w} (\v); \fi
+  }
+  \foreach \n/\x/\y in {a/0/2, b/2/2, c/4/2, d/6/2, e/0/0, f/2/0, g/4/0, h/6/0}
+    \node[vtx] at (\x,\y) {$\n$};
+}
+
+% Q14 cut. Argument: style for MST edges.
+\newcommand{\cutgraph}[1]{%
+  \fill[mLightBlue!10, rounded corners=8pt] (-1.1,-1.0) rectangle (1.3,2.9);
+  \fill[mOrange!12, rounded corners=8pt] (3.4,-1.3) rectangle (5.2,2.9);
+  \node[mLightBlue, font=\small] at (0.1,3.2) {$S$};
+  \node[mOrange, font=\small] at (4.3,3.2) {$V \setminus S$};
+  \node[vtx] (a) at (0.6,2.3)  {$a$};
+  \node[vtx] (b) at (-0.5,1)   {$b$};
+  \node[vtx] (c) at (0.6,-0.3) {$c$};
+  \node[vtx] (d) at (4,2.2)    {$d$};
+  \node[vtx] (e) at (4,0.6)    {$e$};
+  \node[vtx] (f) at (4.5,-0.7) {$f$};
+  \foreach \u/\v/\w/\t/\x in {a/b/2/1/0, b/c/5/0/0, a/c/6/0/0, d/e/1/1/0,
+                              a/d/4/1/1, b/d/7/0/1, c/e/3/1/1, c/f/9/1/1} {
+    \ifnum\x=1 \def\base{mOrange} \else \def\base{mGray!70!black} \fi
+    \ifnum\t=1 \draw[thick, \base, #1] (\u) -- node[wt] {\w} (\v);
+    \else \draw[thick, \base] (\u) -- node[wt] {\w} (\v); \fi
+  }
+}
+
+% ---- title --------------------------------------------------------------
+\title{Exam 2 Review}
+\subtitle{}
+\date{}
+\author{}
+
+\begin{document}
+
+\maketitle
+
+% =========================================================================
+\section{Reductions and NP-Hardness}
+
+% ------------------------------------------------------------------- Q1
+\begin{frame}{Q1}
+  \tf{Problem $A$ reduces to problem $B$, and $A \in \mathbf{P}$.\\
+      Then $B$ must be in $\mathbf{P}$.}
+\end{frame}
+
+\begin{frame}{Q1: Solution}
+  \begin{center}
+    \alert{\Large False.}
+  \end{center}
+
+  \bigskip
+  $A \le B$ means ``a fast algorithm for $B$ gives one for $A$''. Information
+  only flows \alert{from $B$ to $A$}: an easy $A$ says nothing about $B$.
+
+
+\end{frame}
+
+% ------------------------------------------------------------------- Q2
+\begin{frame}{Q2}
+  \tf{$A$ is NP-hard and $A$ reduces to $B$.\\
+      Then $B$ is NP-hard.}
+\end{frame}
+
+\begin{frame}{Q2: Solution}
+  \begin{center}
+    \alert{\Large True.}
+  \end{center}
+
+  \bigskip
+  Both are NP-complete so they reduce to each other. 
+\end{frame}
+
+% ------------------------------------------------------------------- Q3
+\begin{frame}{Q3}
+  \tf{Independent Set reduces to Integer Linear Programming.}
+\end{frame}
+
+\begin{frame}{Q3: Solution}
+  \begin{center}
+    \alert{\Large True.}
+  \end{center}
+
+  \bigskip
+  Both are NP-complete, so they reduce to each other (exercise: do the act)
+\end{frame}
+
+% ------------------------------------------------------------------- Q4
+\begin{frame}{Q4}
+  Assume $\mathbf{P} \ne \mathbf{NP}$.
+
+  \tf{Given a directed graph $G$ and a number $k$, deciding whether $G$ has
+      at most $k$ strongly connected components is NP-complete.}
+\end{frame}
+
+\begin{frame}{Q4: Solution}
+  \begin{center}
+    \alert{\Large False.}
+  \end{center}
+
+  \bigskip
+  We can \alert{compute} all SCCs in $O(V + E)$ time (two DFS passes), then
+  count them and compare with $k$. So the problem is in $\mathbf{P}$.
+
+  \bigskip
+  If a problem in $\mathbf{P}$ were NP-complete, every NP problem would
+  reduce to it and be solvable in polynomial time, so $\mathbf{P} =
+  \mathbf{NP}$. That contradicts the assumption.
+\end{frame}
+
+% =========================================================================
+\section{Depth-First Search}
+
+% ------------------------------------------------------------------- Q5
+\begin{frame}{Q5}
+  Run DFS on this DAG (any start vertices, any neighbor order).
+
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.8]
+        \qfivedag
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      For each pair, choose: \\[0.3em]
+      \quad (A) $post[u] > post[v]$ \\
+      \quad (B) $post[u] < post[v]$ \\
+      \quad (C) depends on the DFS order
+
+      \bigskip
+      \begin{tabular}{cc}
+        \toprule
+        $u$ & $v$ \\
+        \midrule
+        $a$ & $e$ \\
+        $b$ & $c$ \\
+        $f$ & $d$ \\
+        $e$ & $g$ \\
+        $a$ & $f$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Q5: Solution}
+  \textbf{Rule.} In a DAG, if there is a path $u \leadsto v$, then
+  $post[u] > post[v]$. If there is no path either way, \alert{either order}
+  can happen.
+
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.7]
+        \qfivedag
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{tabular}{ccll}
+        \toprule
+        $u$ & $v$ & reason & answer \\
+        \midrule
+        $a$ & $e$ & $a \to b \to d \to e$ & (A) $>$ \\
+        $b$ & $c$ & no path either way & (C) depends \\
+        $f$ & $d$ & $f \to c \to d$ & (A) $>$ \\
+        $e$ & $g$ & $g \to e$ & (B) $<$ \\
+        $a$ & $f$ & no path either way & (C) depends \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+
+  \bigskip
+  For $b, c$: starting DFS at $b$ finishes $b$ before $c$ is visited; starting
+  at $c$ finishes $c$ first.
+\end{frame}
+
+% ------------------------------------------------------------------- Q6
+\begin{frame}{Q6}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \sccgraph{}{}{}{}
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large How many strongly connected components does this graph have?
+  \end{center}
+\end{frame}
+
+\begin{frame}{Q6: Solution}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \sccgraph{fill=mRed!35}{fill=mGreen!40}{fill=mOrange!45}{fill=mLightBlue!40}
+  \end{tikzpicture}
+  \end{center}
+
+  \begin{itemize}
+    \item $\{a, b, c\}$: cycle $a \to b \to c \to a$.
+    \item $\{d, e\}$: $d \to e \to d$.
+    \item $\{f\}$: $f$ only reaches $g, h, i$, and none of them come back.
+    \item $\{g, h, i\}$: cycle $g \to h \to i \to g$.
+  \end{itemize}
+
+  \answer{$4$ strongly connected components.}
+\end{frame}
+
+% ------------------------------------------------------------------- Q7
+\begin{frame}{Q7}
+  Run DFS on the same graph (any start vertex, any neighbor order).
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.8]
+    \sccgraph{}{}{}{}
+  \end{tikzpicture}
+  \end{center}
+
+  The vertex with the \alert{largest post number} always lies in which set?
+
+  \medskip
+  \quad (A) $\{a, b, c\}$ \qquad (B) $\{d, e\}$ \qquad (C) $\{f\}$ \qquad
+  (D) $\{g, h, i\}$ \qquad (E) depends on the DFS order
+\end{frame}
+
+\begin{frame}{Q7: Solution}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.8,
+          scc/.style={draw, rounded corners, thick, minimum width=14mm,
+                      minimum height=7mm, font=\small}]
+        \node[scc, fill=mRed!35]       (A) at (0,1)   {$a, b, c$};
+        \node[scc, fill=mGreen!40]     (B) at (2.2,0) {$d, e$};
+        \node[scc, fill=mOrange!45]    (C) at (2.2,2) {$f$};
+        \node[scc, fill=mLightBlue!40] (D) at (4.4,1) {$g, h, i$};
+        \draw[arc] (A) -- (B); \draw[arc] (A) -- (C);
+        \draw[arc] (B) -- (C); \draw[arc] (B) -- (D);
+        \draw[arc] (C) -- (D);
+      \end{tikzpicture}
+
+      \small The graph of SCCs (a DAG).
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \textbf{Fact.} The vertex with the largest post number lies in a
+      \alert{source} SCC.
+
+      \bigskip
+      Here $\{a, b, c\}$ is the only source SCC (no edges come into it).
+    \end{column}
+  \end{columns}
+
+  \answer{(A) $\{a, b, c\}$. Which of $a, b, c$ it is depends on where DFS
+  starts, but it is always one of them.}
+\end{frame}
+
+% =========================================================================
+\section{Shortest Paths}
+
+% ------------------------------------------------------------------- Q8
+\begin{frame}{Q8}
+  The graph has no negative cycles.
+
+  \tf{If a shortest path from $s$ to $v$ uses $5$ edges, then after $5$
+      iterations Bellman-Ford has computed the correct $dist[v]$.}
+\end{frame}
+
+\begin{frame}{Q8: Solution}
+  \begin{center}
+    \alert{\Large True.}
+  \end{center}
+
+  \bigskip
+  \begin{block}{Invariant}
+    After $i$ iterations, $dist[v] \le$ the length of the shortest
+    $s \to v$ path that uses at most $i$ edges.
+  \end{block}
+
+  \bigskip
+  Let $s = v_0 \to v_1 \to \cdots \to v_5 = v$ be the shortest path.
+  Iteration $1$ relaxes $(v_0, v_1)$, so $dist[v_1]$ is correct;
+  iteration $2$ relaxes $(v_1, v_2)$; \ldots; iteration $5$ fixes
+  $dist[v_5]$.
+\end{frame}
+
+% ------------------------------------------------------------------- Q9
+\begin{frame}{Q9}
+  The graph has no negative cycles.
+
+  \tf{If a shortest path from $s$ to $v$ uses $5$ edges, then after
+      \alert{fewer than $5$} iterations Bellman-Ford \alert{cannot} have the
+      correct $dist[v]$ yet.}
+\end{frame}
+
+\begin{frame}{Q9: Solution}
+  \begin{center}
+    \alert{\Large False.}
+  \end{center}
+
+  \bigskip
+  $5$ iterations is an \alert{upper bound}. It can finish sooner if the edges
+  happen to be relaxed in a lucky order.
+
+  \bigskip
+  \begin{center}
+  \begin{tikzpicture}
+    \foreach \n/\l [count=\i from 0] in {s/s, 1/v_1, 2/v_2, 3/v_3, 4/v_4, v/v}
+      \node[vtx] (\n) at (1.6*\i, 0) {$\l$};
+    \foreach \u/\v in {s/1, 1/2, 2/3, 3/4, 4/v}
+      \draw[arc] (\u) -- node[above, font=\scriptsize] {1} (\v);
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  If iteration $1$ relaxes the edges in the order
+  $(s, v_1), (v_1, v_2), \ldots, (v_4, v)$, every update uses the value
+  just computed, so $dist[v] = 5$ is correct after \alert{one} iteration.
+\end{frame}
+
+% =========================================================================
+\section{Back Edges}
+
+% ------------------------------------------------------------------- Q10
+\begin{frame}{Q10}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \sixnodes
+    \foreach \u/\v in {a/b, a/c, b/d, c/d, d/e, b/e, f/e, f/c}
+      \draw[arc] (\u) -- (\v);
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large Does some DFS of this graph produce a back edge?
+  \end{center}
+\end{frame}
+
+\begin{frame}{Q10: Solution}
+  \begin{center}
+    \alert{\Large No.}
+  \end{center}
+
+  \bigskip
+  \begin{block}{Fact}
+    A directed graph has a back edge in a DFS \alert{if and only if} it has a
+    cycle.
+  \end{block}
+
+  \bigskip
+  This graph is a DAG: the order $a, f, b, c, d, e$ is a topological order
+  (every edge goes left to right in it). No cycle, so no DFS finds a back edge.
+\end{frame}
+
+% ------------------------------------------------------------------- Q11
+\begin{frame}{Q11}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \sixnodes
+    \foreach \u/\v in {a/b, c/a, b/d, d/c, d/e, b/e, f/e, f/c}
+      \draw[arc] (\u) -- (\v);
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large Does every DFS of this graph produce a back edge?
+  \end{center}
+\end{frame}
+
+\begin{frame}{Q11: Solution}
+  \begin{center}
+    \alert{\Large Yes.}
+  \end{center}
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.8]
+    \sixnodes
+    \foreach \u/\v in {d/e, b/e, f/e, f/c}
+      \draw[arc, mGray] (\u) -- (\v);
+    \foreach \u/\v in {a/b, b/d, d/c, c/a}
+      \draw[arc, mRed, line width=1.6pt] (\u) -- (\v);
+  \end{tikzpicture}
+  \end{center}
+
+  There is a cycle $a \to b \to d \to c \to a$. Let $x$ be the first cycle
+  vertex DFS visits. All other cycle vertices are reachable from $x$, so they
+  become its descendants, and the cycle edge \alert{into} $x$ goes from a
+  descendant back to $x$: a back edge.
+\end{frame}
+
+% =========================================================================
+\section{Floyd-Warshall}
+
+% ------------------------------------------------------------------- Q12
+\begin{frame}{Q12}
+  $dp[i, j, k]$ = length of the shortest path from $i$ to $j$ whose
+  intermediate vertices all lie in $\{1, \ldots, k\}$. You are given:
+
+  \bigskip
+  \begin{center}
+  \begin{tabular}{llll}
+    $dp[20, 30, 49] = 17$ & $dp[20, 50, 49] = 6$  & $dp[50, 30, 49] = 8$  &
+      $dp[20, 30, 48] = 19$ \\[0.3em]
+    $dp[30, 50, 49] = 2$  & $dp[50, 20, 49] = 3$  & $dp[20, 49, 49] = 9$  &
+      $dp[49, 30, 49] = 10$ \\[0.3em]
+    $dp[20, 50, 50] = 6$  & $dp[20, 30, 51] = 12$ & & \\
+  \end{tabular}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large What is $dp[20, 30, 50]$?
+  \end{center}
+\end{frame}
+
+\begin{frame}{Q12: Solution}
+  Either the path avoids vertex $50$, or it goes through $50$ exactly once:
+  \[
+    dp[i, j, k] = \min\big( \underbrace{dp[i, j, k-1]}_{\text{avoid } k},\;
+      \underbrace{dp[i, k, k-1] + dp[k, j, k-1]}_{\text{through } k} \big).
+  \]
+
+  With $i = 20$, $j = 30$, $k = 50$:
+  \[
+    dp[20, 30, 50] = \min\big( dp[20, 30, 49],\;
+      dp[20, 50, 49] + dp[50, 30, 49] \big) = \min(17,\; 6 + 8).
+  \]
+
+  \answer{$dp[20, 30, 50] = \mathbf{14}$}
+
+  \small Everything else is a distraction: only layer $k - 1 = 49$ is used,
+  and only the entries $(i, j)$, $(i, k)$, $(k, j)$.
+\end{frame}
+
+% =========================================================================
+\section{Minimum Spanning Trees and TSP}
+
+% ------------------------------------------------------------------- Q13
+\begin{frame}{Q13}
+  \begin{center}
+  \begin{tikzpicture}[scale=1.05]
+    \mstgraph{}
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large What is the weight of a minimum spanning tree?
+  \end{center}
+\end{frame}
+
+\begin{frame}{Q13: Solution}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.9]
+        \mstgraph{tree}
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Kruskal: scan edges by weight, keep an edge unless it closes a cycle.
+
+      \medskip
+      \small
+      Keep $1, 2, 3, 4, 5, 6$.\\
+      Skip $7$ ($b, c$ already joined), $8$, $9$, $10$, $11$.\\
+      Keep $12$: it connects $h$.
+    \end{column}
+  \end{columns}
+
+  \answer{$1 + 2 + 3 + 4 + 5 + 6 + 12 = \mathbf{33}$}
+\end{frame}
+
+% ------------------------------------------------------------------- Q14
+\begin{frame}{Q14}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.85]
+        \cutgraph{}
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      $(S, V \setminus S)$ is a cut. The \textcolor{mOrange}{orange} edges
+      cross it.
+
+      \bigskip
+      True or false?
+      \begin{enumerate}
+        \item The lightest crossing edge is in some minimum spanning tree.
+        \item The heaviest crossing edge is \alert{not} in any minimum
+              spanning tree.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Q14: Solution}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.85]
+        \cutgraph{tree}
+      \end{tikzpicture}
+
+      \small The MST (green), weight $19$.
+      \end{center}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{enumerate}
+        \item \alert{True.} This is the \alert{cut property}: for any cut, a
+              lightest crossing edge belongs to some MST. Here: $ce$
+              (weight $3$).
+        \item \alert{False.} Edge $cf$ (weight $9$) is the heaviest crossing
+              edge, yet it is the \emph{only} edge touching $f$, so
+              \alert{every} spanning tree contains it.
+      \end{enumerate}
+
+      \bigskip
+      \small The cut property says what must be \emph{in}; it does not
+      exclude the other crossing edges.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------- Q15
+\begin{frame}{Q15}
+  \tf{In TSP, if the distances satisfy the triangle inequality, then the
+      optimal tour has length at most twice the weight of a minimum
+      spanning tree.}
+\end{frame}
+
+\begin{frame}{Q15: Solution}
+  \begin{center}
+    \alert{\Large True.}
+  \end{center}
+
+  \bigskip
+  The double-tree algorithm builds such a tour:
+  \begin{itemize}
+    \item walk around the MST by DFS: length $2 \cdot w(\text{MST})$;
+    \item skip already-visited cities: by the triangle inequality this
+          never makes the walk longer.
+  \end{itemize}
+  The result is a tour of length $\le 2 \cdot w(\text{MST})$, and the optimal
+  tour is no longer than any tour:
+  \[
+    \mathrm{OPT} \le 2 \cdot w(\text{MST}).
+  \]
+\end{frame}
+
+% =========================================================================
+\section{Free Response}
+
+% ------------------------------------------------------------------- FR1
+\begin{frame}{FR1}
+  \begin{center}
+    \Large Reduce Independent Set to Integer Linear Programming.
+  \end{center}
+
+  \bigskip
+  \textbf{Independent Set}: given a graph $G = (V, E)$ and a number $k$, is
+  there a set of $\ge k$ vertices with no edge between any two of them?
+
+  \medskip
+  \textbf{ILP}: given linear constraints over integer variables, is there an
+  integer solution satisfying all of them?
+\end{frame}
+
+\begin{frame}{FR1: Solution}
+  \textbf{Construction.} One variable $x_v$ per vertex ($x_v = 1$ means
+  ``$v$ is in the set''):
+  \[
+    \begin{aligned}
+      0 \le x_v &\le 1, \ x_v \text{ integer} && \text{for every } v \in V, \\
+      x_u + x_v &\le 1 && \text{for every edge } \{u, v\} \in E, \\
+      \textstyle\sum_{v \in V} x_v &\ge k.
+    \end{aligned}
+  \]
+  $|V|$ variables and $|V| + |E| + 1$ constraints: polynomial time.
+
+  \medskip
+  \textbf{Correctness.}
+  \begin{itemize}
+    \item[$\Rightarrow$] If $S$ is an independent set of size $\ge k$, set
+          $x_v = 1$ exactly for $v \in S$. No edge has both ends in $S$, so
+          every edge constraint holds, and the sum is $|S| \ge k$.
+    \item[$\Leftarrow$] Given a solution, let $S = \{v : x_v = 1\}$. Edge
+          constraints say no edge has both ends in $S$, and $|S| =
+          \sum x_v \ge k$.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------- FR2
+\begin{frame}{FR2}
+  An undirected graph $G = (V, E)$; each vertex $v$ has a color
+  $c[v] \in \{\text{red}, \text{green}, \text{blue}\}$.
+
+  \bigskip
+  \begin{center}
+    \Large Design an $O(V + E)$ algorithm to decide whether $G$ has a cycle
+    whose vertices all have the \alert{same color}.
+  \end{center}
+\end{frame}
+
+\begin{frame}{FR2: Solution}
+  \begin{enumerate}
+    \item Build $G'$: keep only the edges $\{u, v\}$ with $c[u] = c[v]$.
+          \hfill $O(V + E)$
+    \item Return whether $G'$ has a cycle: run DFS, and report a cycle if it
+          meets an already-visited vertex that is not the current vertex's
+          parent. \hfill $O(V + E)$
+  \end{enumerate}
+
+  \medskip
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.75,
+          R/.style={vtx, fill=mRed!45}, G/.style={vtx, fill=mGreen!45},
+          B/.style={vtx, fill=mLightBlue!45}]
+        \node[R] (a) at (0,1.5) {$a$};
+        \node[R] (b) at (1.5,2.3) {$b$};
+        \node[R] (d) at (1.5,0.7) {$d$};
+        \node[G] (c) at (3.3,1.5) {$c$};
+        \node[G] (e) at (4.8,2.3) {$e$};
+        \node[B] (f) at (4.8,0.7) {$f$};
+        \foreach \u/\v in {b/c, d/c, e/f, f/c}
+          \draw[thick, mGray, dashed] (\u) -- (\v);
+        \foreach \u/\v in {a/b, b/d, d/a, c/e}
+          \draw[thick] (\u) -- (\v);
+      \end{tikzpicture}
+
+      \small Dashed edges are dropped; $a, b, d$ is a red cycle.
+      \end{center}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Why.} A same-color cycle uses only same-color edges, so it
+      survives in $G'$. Conversely, along any cycle of $G'$ consecutive
+      vertices share a color, so all of them do.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------- FR3
+\begin{frame}{FR3}
+  Start with $x = 1$. In one step you may do any of
+  \[
+    x \gets x + 2, \qquad x \gets x - 1, \qquad x \gets 3x + 1, \qquad
+    x \gets x / 2 \ \ (\text{if } x \text{ is even}),
+  \]
+  as long as $x$ stays in $[1, n]$.
+
+  \bigskip
+  \begin{center}
+    \Large Design an $O(n)$ algorithm for the smallest number of steps to
+    reach $x = n$.
+  \end{center}
+\end{frame}
+
+\begin{frame}{FR3: Solution}
+  \textbf{Model it as a graph.} Vertices $1, 2, \ldots, n$. Directed edge
+  $x \to y$ whenever one move takes $x$ to $y$ and $1 \le y \le n$.
+
+  \begin{itemize}
+    \item Each vertex has at most $4$ outgoing edges, so $|E| \le 4n$.
+    \item Every move costs one step: \alert{unweighted} shortest path.
+  \end{itemize}
+
+  \medskip
+  \textbf{Algorithm.} Run BFS from $1$ (generate the up to $4$ neighbors of
+  $x$ on the fly). Return $dist[n]$.
+
+  \medskip
+  \textbf{Time.} BFS is $O(|V| + |E|) = O(n + 4n) = O(n)$.
+
+  \medskip
+  \textbf{Example}, $n = 10$: $1 \xrightarrow{+2} 3 \xrightarrow{3x+1} 10$,
+  so the answer is $2$.
+\end{frame}
+
+% ------------------------------------------------------------------- FR4
+\begin{frame}{FR4}
+  Input: a graph $G$, a minimum spanning tree $T$ of $G$, an edge $e$, and a
+  \alert{larger} new weight for $e$.
+
+  \bigskip
+  \begin{center}
+    \Large Describe an $O(V + E)$ algorithm that updates $T$ to a minimum
+    spanning tree of the new graph.
+  \end{center}
+\end{frame}
+
+\begin{frame}{FR4: Solution}
+  \textbf{Case 1: $e \notin T$.} Return $T$. Its weight did not change, and
+  every other spanning tree only got heavier or stayed the same.
+
+  \bigskip
+  \textbf{Case 2: $e \in T$.}
+  \begin{enumerate}
+    \item Remove $e$ from $T$. This splits $T$ into two trees; label the
+          vertices of one side $S$ by a DFS on $T - e$. \hfill $O(V)$
+    \item Scan all edges, and find the lightest edge $f$ crossing
+          $(S, V \setminus S)$, counting $e$ with its new weight.
+          \hfill $O(E)$
+    \item Return $T - e + f$.
+  \end{enumerate}
+
+  \bigskip
+  \textbf{Why.} The edges of $T - e$ kept their weights and stay optimal;
+  the tree just needs one edge to reconnect the two sides, and by the
+  \alert{cut property} the lightest crossing edge is the right one. It may
+  be $e$ itself.
+\end{frame}
+
+% ------------------------------------------------------------------- FR5
+\begin{frame}{FR5}
+  Let $T$ be a tree with $n$ vertices. A \alert{centroid} is a vertex whose
+  removal leaves components of size at most $n / 2$ each.
+
+  \bigskip
+  \begin{center}
+    \Large Design an $O(n)$ algorithm to find a centroid.
+  \end{center}
+\end{frame}
+
+\begin{frame}{FR5: Solution}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{enumerate}
+        \item Root $T$ at any vertex $r$. With a post-order DFS compute
+              $size[v]$, the number of vertices in the subtree of $v$.
+        \item Removing $v$ leaves the children's subtrees and the part
+              above $v$, so the largest component has size
+              \[
+                \max\big( n - size[v],\; \max_{\text{child } c} size[c] \big).
+              \]
+        \item Return any $v$ where this is $\le n / 2$.
+      \end{enumerate}
+      Total work: $O(n)$, since each vertex is a child once.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.8,
+          lab/.style={font=\scriptsize, mRed}]
+        \node[vtx] (a) at (2,3) {$a$};
+        \node[vtx, fill=mGreen!45] (b) at (0.8,2) {$b$};
+        \node[vtx] (c) at (3.5,2) {$c$};
+        \node[vtx] (d) at (-0.6,1) {$d$};
+        \node[vtx] (e) at (0.8,1) {$e$};
+        \node[vtx] (f) at (2.2,1) {$f$};
+        \node[vtx] (i) at (3.5,1) {$i$};
+        \node[vtx] (g) at (0.1,0) {$g$};
+        \node[vtx] (h) at (1.5,0) {$h$};
+        \foreach \u/\v in {a/b, a/c, b/d, b/e, b/f, c/i, e/g, e/h}
+          \draw[edg] (\u) -- (\v);
+        \foreach \n/\s in {a/9, b/6, c/2, d/1, e/3, f/1, i/1, g/1, h/1}
+          \node[lab, right=1pt] at (\n.east) {\s};
+      \end{tikzpicture}
+
+      \small $n = 9$, sizes in red. Removing $b$ leaves
+      $3, 1, 1, 3$: all $\le 4.5$.
+      \end{center}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \textbf{A centroid exists:} from the root, keep stepping to a child with
+  $size > n/2$. Where you stop, all children have $\le n/2$, and the part
+  above has $n - size[v] < n/2$.
+\end{frame}
+
+\begin{frame}[fragile]{FR5: Pseudocode}
+  \begin{columns}[t]
+    \begin{column}{0.42\textwidth}
+  \begin{lstlisting}[style=pc]
+SIZES(v, p):                // p = parent of v
+    parent[v] = p
+    size[v] = 1
+    for each neighbor u of v:
+        if u != p:
+            SIZES(u, v)
+            size[v] = size[v] + size[u]
+  \end{lstlisting}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+  \begin{lstlisting}[style=pc]
+CENTROID(T):
+    n = number of vertices of T
+    r = any vertex
+    SIZES(r, nil)
+
+    for each vertex v:
+        largest = n - size[v]   // part above v
+        for each neighbor u of v:
+            if u != parent[v]:   // child
+                largest = max(largest, size[u])
+        if largest <= n / 2:
+            return v
+  \end{lstlisting}
+    \end{column}
+  \end{columns}
+
+  \bigskip
+  \textbf{Time.} \texttt{SIZES} visits each vertex once. The loop in
+  \texttt{CENTROID} looks at each vertex's neighbors once, $\sum_v \deg(v) =
+  2(n - 1)$. Total: $O(n)$.
+\end{frame}
+
+\end{document}
