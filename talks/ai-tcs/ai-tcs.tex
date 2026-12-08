@@ -1,0 +1,503 @@
+% AI and Theoretical Computer Science -- Metropolis beamer slides
+% Compile: pdflatex ai-tcs.tex (x2)
+\documentclass[10pt,aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+\metroset{block=fill, numbering=fraction, progressbar=frametitle}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ---- colors -------------------------------------------------------------
+\definecolor{mLightBlue}{HTML}{4C72B0}
+\definecolor{mGreen}{HTML}{55A868}
+\definecolor{mRed}{HTML}{C44E52}
+\definecolor{mGray}{HTML}{BFBFBF}
+\definecolor{mOrange}{HTML}{DD8452}
+\setbeamercolor{alerted text}{fg=mRed}
+
+% ---- title --------------------------------------------------------------
+\title{AI and Theoretical Computer Science}
+\subtitle{Recent Breakthroughs}
+\date{}
+\author{}
+
+\begin{document}
+
+\maketitle
+
+% =========================================================================
+\section{The Exponential Time Hypothesis}
+
+\begin{frame}{3-SAT}
+  \textbf{Input}: a formula in 3-CNF on $n$ variables, e.g.
+  \[
+    (x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor x_4) \land
+    (\neg x_3 \lor \neg x_4 \lor x_2) \land \cdots
+  \]
+  \textbf{Question}: is there an assignment that satisfies every clause?
+
+  \bigskip
+  \begin{itemize}
+    \item NP-complete, so we do not expect a polynomial-time algorithm.
+    \item Brute force tries all $2^n$ assignments.
+    \item The real question: \alert{how far below $2^n$ can we go?}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Decades of Progress: $O(c^n)$}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{tabular}{lll}
+        \toprule
+        year & algorithm & $c$ \\
+        \midrule
+        --   & brute force & $2$ \\
+        1985 & Monien, Speckenmeyer & $1.619$ \\
+        1998 & PPZ & $1.587$ \\
+        1999 & Sch\"oning & $1.334$ \\
+        2011 & PPSZ (Hertli) & $1.308$ \\
+        2019 & biased PPSZ & $1.307$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[width=7.2cm, height=5cm, xmin=1980, xmax=2030,
+            ymin=0.9, ymax=2.1, xlabel={year}, ylabel={base $c$},
+            xtick={1980,1990,2000,2010,2020,2030},
+            x tick label style={/pgf/number format/1000 sep=},
+            tick label style={font=\scriptsize},
+            label style={font=\small}]
+          \addplot[thick, mLightBlue, mark=*, mark size=1.5pt]
+            coordinates {(1980,2) (1985,1.619) (1998,1.587) (1999,1.334)
+                         (2011,1.308) (2019,1.307)};
+          \draw[dashed, mGray!70!black] (axis cs:1980,1) -- (axis cs:2030,1);
+          \node[font=\scriptsize, mGray!50!black, above] at (axis cs:2004,1)
+            {$c = 1$: subexponential};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+
+  \bigskip
+  Every algorithm so far runs in time $c^n$ for some constant $c > 1$.
+  The improvements got smaller and smaller.
+\end{frame}
+
+\begin{frame}{The Exponential Time Hypothesis (ETH)}
+  \begin{block}{ETH (Impagliazzo, Paturi, 1999)}
+    3-SAT cannot be solved in time $2^{o(n)}$.
+  \end{block}
+
+  In words: some constant $c > 1$ is a hard floor; no algorithm runs in time
+  $1.0001^n$, $1.000001^n$, \ldots, for \emph{every} base.
+
+  \bigskip
+  \begin{block}{Strong ETH (SETH)}
+    For every $\varepsilon > 0$ there is a $k$ such that $k$-SAT cannot be
+    solved in time $2^{(1 - \varepsilon) n}$.
+  \end{block}
+
+  SETH is stronger: it implies ETH.
+\end{frame}
+
+\begin{frame}{Why Everyone Used It}
+  ETH became the standard assumption for \alert{fine-grained} lower bounds:
+  ``if you could do better, you could solve 3-SAT in $2^{o(n)}$.''
+
+  \bigskip
+  Under ETH, none of these has a $2^{o(n)}$ algorithm:
+  \begin{itemize}
+    \item 3-Coloring, Hamiltonian Cycle, Independent Set, Vertex Cover;
+    \item and $k$-Clique has no $n^{o(k)}$ algorithm;
+    \item many planar problems have no $2^{o(\sqrt n)}$ algorithm.
+  \end{itemize}
+
+  \bigskip
+  Hundreds of papers state ``assuming ETH'' (and many more assume SETH).
+  Most experts believed it.
+\end{frame}
+
+\begin{frame}{October 2026: ETH Is False}
+  \begin{center}
+    \Large 3-SAT can be solved in time \alert{$2^{o(n)}$}.
+  \end{center}
+
+  \bigskip
+  \begin{itemize}
+    \item Found by AI: an internal OpenAI model and an internal Anthropic
+          Claude model, announced the same day (October 26, 2026), with
+          different algorithms.
+    \item Both proofs were checked in the \alert{Lean} proof assistant.
+    \item Impagliazzo and Paturi (who proposed ETH) and Ryan Williams are
+          leading the human verification.
+    \item The algorithms even \emph{count} the satisfying assignments.
+  \end{itemize}
+
+  \bigskip
+  The prompt given to OpenAI's model asked it to refute \emph{SETH}.
+\end{frame}
+
+\begin{frame}{How Fast Is It?}
+  \textbf{In theory}: faster than $c^n$ for \alert{every} constant $c > 1$.
+  The savings are tiny: the exponent is $n$ divided by a power of
+  $\log n$ (up to $\log \log n$ factors).
+
+  \bigskip
+  \textbf{In practice}: never. The algorithms are \alert{galactic}.
+  \begin{itemize}
+    \item A follow-up paper estimates that Anthropic's algorithm beats the
+          known algorithms only when the number of variables is around
+          $2^{8.6 \cdot 10^{9}}$.
+    \item The atoms in the observable universe: about $2^{266}$.
+  \end{itemize}
+
+  \bigskip
+  \textbf{The idea} (very roughly): count solutions algebraically, like a
+  permanent, using polynomial interpolation and Fourier analysis.
+\end{frame}
+
+\begin{frame}{The Aftermath}
+  \begin{itemize}
+    \item \textbf{SETH falls too}, since SETH implies ETH.
+    \pause
+    \item \textbf{The lower bounds mostly survive.} ``ETH is Dead, Long Live
+          SH'' (MIT Hardness Group, Nov 2026): replace ETH by the weaker
+          \alert{Weak ETH}:
+          \[
+            \text{3-SAT is not solvable in time } 2^{n^{1 - \varepsilon}}
+            \text{ for any } \varepsilon > 0.
+          \]
+          They show it is equivalent to Stearns and Hunt's 1990
+          Satisfiability Hypothesis. Old lower bounds hold with the
+          exponent weakened ``ever so slightly''.
+    \pause
+    \item \textbf{New algorithms within days}: e.g.\ Exact-One Hitting Set
+          (one of Karp's 21 problems) in time $2^{o(r)} \cdot
+          \mathrm{poly}$, built on the new counting theorem.
+  \end{itemize}
+\end{frame}
+
+% =========================================================================
+\section{All-Pairs Shortest Paths}
+
+\begin{frame}{All-Pairs Shortest Paths (APSP)}
+  \textbf{Input}: a directed graph on $n$ vertices with integer edge weights
+  (no negative cycles).\\
+  \textbf{Output}: the shortest-path distance between \alert{every} pair of
+  vertices.
+
+  \bigskip
+  \begin{tabular}{lll}
+    \toprule
+    year & algorithm & time \\
+    \midrule
+    1962 & Floyd-Warshall & $O(n^3)$ \\
+    1959+ & Dijkstra from every vertex & $O(n^3)$ on dense graphs \\
+    2014 & Williams & $n^3 / 2^{\Omega(\sqrt{\log n})}$ \\
+    \bottomrule
+  \end{tabular}
+
+  \bigskip
+  Sixty years of work shaved off only \emph{subpolynomial} factors. Nobody
+  could get $O(n^{2.999})$.
+\end{frame}
+
+\begin{frame}{The APSP Hypothesis}
+  \begin{block}{APSP Hypothesis}
+    APSP with integer weights in $\{-n^{c}, \ldots, n^{c}\}$ cannot be solved
+    in time $O(n^{3 - \varepsilon})$ for any $\varepsilon > 0$.
+  \end{block}
+
+  \bigskip
+  Many problems are \alert{equivalent} to APSP: a truly subcubic algorithm
+  for one gives one for all.
+  \begin{itemize}
+    \item the $(\min, +)$ matrix product;
+    \item negative triangle: is there a triangle of negative total weight?
+    \item graph radius, second shortest path, \ldots
+  \end{itemize}
+
+  \bigskip
+  Together with SETH and 3SUM (next), one of the \alert{three pillars} of
+  fine-grained complexity.
+\end{frame}
+
+\begin{frame}{October 2026: Truly Subcubic APSP}
+  \begin{center}
+    \Large APSP in $O(n^{2.9995})$
+  \end{center}
+
+  \bigskip
+  \begin{itemize}
+    \item Alman and Vassilevska Williams (arXiv, Oct 5, 2026):
+          ``\alert{Claude}, an AI model developed by Anthropic, discovered
+          the algorithm''. The authors then simplified, strengthened and
+          extended it.
+    \item Deterministic, for polynomially bounded integer weights.
+    \item Main results verified by Claude in \alert{Lean}.
+    \item Refutes the APSP hypothesis, and speeds up every problem in the
+          APSP class.
+  \end{itemize}
+
+  \bigskip
+  \textbf{The key new tool}: a fast way to compute selected entries of a
+  product of a very ``thin'' pair of integer matrices.
+\end{frame}
+
+\begin{frame}{The Aftermath}
+  \begin{itemize}
+    \item \textbf{9 days later}: Saha and Ye give a simpler algorithm for the
+          $(\min, +)$ product in $\tilde O(n^{2.9964})$.
+    \item \textbf{Real weights} (only additions and comparisons):
+          deterministic $O(n^{2.993})$ (Nov 2026).
+    \item Polynomial speedups for radius, second shortest path, tree edit
+          distance, \ldots
+  \end{itemize}
+\end{frame}
+
+% =========================================================================
+\section{3SUM}
+
+\begin{frame}{3SUM}
+  \textbf{Input}: $n$ numbers.\\
+  \textbf{Question}: do three of them sum to $0$?
+
+  \bigskip
+  \begin{center}
+  \begin{tikzpicture}[cell/.style={draw, minimum size=7.5mm, font=\small}]
+    \foreach \v/\f [count=\i from 0] in
+        {-7/mGreen!40, -3/white, 1/white, 2/mGreen!40, 4/white,
+         5/mGreen!40, 9/white}
+      \node[cell, fill=\f] at (0.85*\i, 0) {$\v$};
+    \node[right, font=\small] at (6.3, 0) {$-7 + 2 + 5 = 0$};
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  \textbf{Classic $O(n^2)$ algorithm}: sort; for each $a$, scan the rest
+  with two pointers from both ends looking for $b + c = -a$.
+
+  \bigskip
+  \begin{itemize}
+    \item Gr{\o}nlund, Pettie (2014):
+          $n^2 / (\log n / \log \log n)^{2/3}$.
+    \item Chan (2020): $n^2 (\log \log n)^{O(1)} / \log^2 n$.
+  \end{itemize}
+  Again only \emph{logarithmic} savings.
+\end{frame}
+
+\begin{frame}{The 3SUM Hypothesis}
+  \begin{block}{3SUM Hypothesis}
+    3SUM on $n$ integers cannot be solved in time $O(n^{2 - \varepsilon})$
+    for any $\varepsilon > 0$.
+  \end{block}
+
+  \bigskip
+  Gajentaan and Overmars (1995): many problems in \alert{computational
+  geometry} are 3SUM-hard, e.g.
+  \begin{itemize}
+    \item given $n$ lines in the plane, do three meet in a point?
+    \item given $n$ points, are three of them on a line?
+    \item does a union of triangles have a hole?
+  \end{itemize}
+
+  \bigskip
+  Also used for lower bounds on dynamic graph algorithms and string
+  problems.
+\end{frame}
+
+\begin{frame}{October 2026: Truly Subquadratic 3SUM}
+  \begin{center}
+    \Large 3SUM in $O(n^{1.9992})$
+  \end{center}
+
+  \bigskip
+  \begin{itemize}
+    \item The \alert{same paper} as APSP (Alman, Vassilevska Williams, with
+          the algorithm found by Claude): both problems reduce to finding
+          triangles in sparse, lopsided graphs.
+    \item Deterministic for polynomially bounded integers; for real numbers,
+          $O(n^{1.998})$ expected time.
+    \item \textbf{One week later}: $n^{1.9945 + o(1)}$ (Majdoddin, written
+          with Claude).
+  \end{itemize}
+
+  \bigskip
+  \begin{center}
+  \begin{tikzpicture}[pillar/.style={draw, thick, rounded corners,
+        minimum width=24mm, minimum height=9mm, font=\small, fill=mGray!25}]
+    \foreach \x/\l in {0/{SETH / ETH}, 3.2/APSP, 6.4/3SUM} {
+      \node[pillar] (p) at (\x,0) {\l};
+      \draw[mRed, line width=1.5pt] (p.south west) -- (p.north east);
+    }
+    \node[font=\small] at (3.2,-0.9) {All three pillars fell in October 2026.};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% =========================================================================
+\section{Matrix Multiplication}
+
+\begin{frame}{Matrix Multiplication}
+  \textbf{Problem}: multiply two $n \times n$ matrices. The schoolbook method
+  uses $n^3$ multiplications.
+
+  \bigskip
+  \textbf{Strassen (1969)}: $2 \times 2$ matrices with $7$ multiplications
+  instead of $8$. Applied recursively: $O(n^{\log_2 7}) = O(n^{2.807})$.
+
+  \bigskip
+  \begin{block}{The exponent $\omega$}
+    $\omega$ = the smallest number such that $n \times n$ matrices can be
+    multiplied with $n^{\omega + o(1)}$ operations. We know
+    $2 \le \omega \le 3$.
+  \end{block}
+
+  \bigskip
+  Most researchers believe $\omega = 2$. Matrix multiplication sits inside
+  graph algorithms, linear algebra, APSP, \ldots
+\end{frame}
+
+\begin{frame}{Fifty Years of $\omega$}
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[width=8.6cm, height=5.2cm, xmin=1965, xmax=2030,
+            ymin=2.2, ymax=2.85, xlabel={year}, ylabel={best bound on $\omega$},
+            xtick={1970,1980,1990,2000,2010,2020,2030},
+            x tick label style={/pgf/number format/1000 sep=},
+            tick label style={font=\scriptsize}, label style={font=\small}]
+          \addplot[thick, mLightBlue, mark=*, mark size=1.3pt] coordinates {
+            (1969,2.8074) (1978,2.796) (1979,2.780) (1981,2.496)
+            (1986,2.479) (1990,2.3755) (2010,2.3737) (2012,2.3729)
+            (2014,2.3729) (2020,2.3729) (2022,2.3719) (2024,2.3716)
+            (2024.5,2.3713) (2026,2.3712)};
+          
+        \end{axis}
+  \end{tikzpicture}
+  \end{center}
+
+  From Coppersmith and Winograd (1990, $2.3755$) to today ($2.3712$):
+  thirty-five years of tiny steps.
+\end{frame}
+
+\begin{frame}{AI Enters: Small Matrices}
+  \begin{itemize}
+    \item \textbf{AlphaTensor} (DeepMind, 2022): reinforcement learning
+          finds new small schemes, e.g.\ $4 \times 4$ in $47$
+          multiplications over arithmetic mod $2$; $5 \times 5$ in $96$
+          (previously $98$).
+    \item \textbf{AlphaEvolve} (DeepMind, 2025): $4 \times 4$ in
+          \alert{$48$} multiplications over the complex numbers. Strassen
+          applied twice gives $49$.
+    \item \textbf{AlphaEvolve + humans} (Dupont et al.\ with Alman,
+          Vassilevska Williams, 2026): the exponent itself,
+          $\omega < 2.371177$.
+  \end{itemize}
+
+  \bigskip
+  Small but real steps, found with AI search.
+\end{frame}
+
+\begin{frame}{October 2026: $\omega \le 9/4$?}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.8, every node/.style={transform shape}]
+        \begin{axis}[width=8.6cm, height=5.2cm, xmin=1965, xmax=2030,
+            ymin=2.2, ymax=2.85, xlabel={year}, ylabel={best bound on $\omega$},
+            xtick={1970,1980,1990,2000,2010,2020,2030},
+            x tick label style={/pgf/number format/1000 sep=},
+            tick label style={font=\scriptsize}, label style={font=\small}]
+          \addplot[thick, mLightBlue, mark=*, mark size=1.3pt] coordinates {
+            (1969,2.8074) (1978,2.796) (1979,2.780) (1981,2.496)
+            (1986,2.479) (1990,2.3755) (2010,2.3737) (2012,2.3729)
+            (2014,2.3729) (2020,2.3729) (2022,2.3719) (2024,2.3716)
+            (2024.5,2.3713) (2026,2.3712)};
+          \addplot[only marks, mark=o, mark size=2.5pt, mRed, thick]
+            coordinates {(2026,2.25)};
+          \draw[dashed, mRed] (axis cs:1965,2.25) -- (axis cs:2030,2.25);
+          \node[mRed, font=\scriptsize, above] at (axis cs:1990,2.25)
+            {$9/4$ (claimed)};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{OpenAI's claim}: multiply $n \times n$ complex matrices with
+      $O(n^{2.25 + \varepsilon})$ operations, for every $\varepsilon > 0$.
+
+      \medskip
+      \begin{itemize}
+        \item Part of a bulk release of over $700$ AI-written manuscripts
+              (October 2026), with a Lean formalization.
+        \item The biggest jump since 1990: from $2.37$ to $2.25$.
+        \item Galactic: it beats Strassen only for astronomically large
+              matrices.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{November 2026: $\omega \ge 9/4$?!}
+  \begin{center}
+    \Large OpenAI claims \alert{$\omega = 9/4$}: you cannot do better.
+  \end{center}
+
+  \bigskip
+  \begin{itemize}
+    \item The only lower bound we ever had was the trivial $\omega \ge 2$,
+          and most people believed $\omega = 2$.
+    \item The argument (Nov 24): first prove a new lower bound for
+          \alert{element distinctness} (are all $n$ numbers different?).
+          A matrix multiplication algorithm with exponent below $9/4$ would
+          beat that lower bound: contradiction.
+    \item Not yet fully understood or verified by mathematicians.
+  \end{itemize}
+
+  \bigskip
+  \begin{columns}[t]
+    \begin{column}{0.32\textwidth}
+      \small ``It's kind of insane. Even more insane to me is that we can
+      prove it.''\\ \hfill (Pravesh Kothari)
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small ``It's really mind-blowing.''\\ \hfill (Ryan Williams)
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small ``I'm very shocked. I just cannot get my head around why it's
+      such a nice fraction.''\\ \hfill (Alex Townsend)
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+\section{My takes}
+
+\begin{frame}{Hardness of Approximation}
+
+  \begin{itemize}
+    \item AI has proved to be somewhat super-human at connecting the dots based on a large corpus of papers and techniques.
+    \pause
+    \item New results can be found much quicker with experts.
+    \pause 
+    \item Optimism: Speed up algorithm and complexity (and mathematics) research. 
+    \pause
+    \item Tricky situations: Digesting overly complicated results, assigning credit, and fairness in computaional budgets.
+    \pause 
+    \item My take: It's never a better time to get into math and computer science as long as you are brave to work on hard problems. 
+  \end{itemize}
+\end{frame}
+
+
+
+\end{document}
