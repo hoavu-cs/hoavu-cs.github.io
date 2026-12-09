@@ -40,11 +40,11 @@
     (x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor x_4) \land
     (\neg x_3 \lor \neg x_4 \lor x_2) \land \cdots
   \]
-  \textbf{Question}: is there an assignment that satisfies every clause?
+  \textbf{Question}: can all clauses be satisfied?
 
   \bigskip
   \begin{itemize}
-    \item NP-complete, so we do not expect a polynomial-time algorithm.
+    \item NP-complete: no polynomial-time algorithm expected.
     \item Brute force tries all $2^n$ assignments.
     \item The real question: \alert{how far below $2^n$ can we go?}
   \end{itemize}
@@ -89,17 +89,18 @@
   \end{columns}
 
   \bigskip
-  Every algorithm so far runs in time $c^n$ for some constant $c > 1$.
-  The improvements got smaller and smaller.
+  All known algorithms take $c^n$ time for some $c > 1$.
+  Progress keeps shrinking.
 \end{frame}
 
 \begin{frame}{The Exponential Time Hypothesis (ETH)}
   \begin{block}{ETH (Impagliazzo, Paturi, 1999)}
-    3-SAT cannot be solved in time $2^{o(n)}$.
+    3-SAT cannot be solved in time $c^n$ {\bf for some} $c > 1$ (e.g., $c = 1.0001$). \\
+    $\iff$ 3-SAT cannot be solved in time $2^{o(n)}$.
   \end{block}
 
-  In words: some constant $c > 1$ is a hard floor; no algorithm runs in time
-  $1.0001^n$, $1.000001^n$, \ldots, for \emph{every} base.
+  In words: there is a floor $c > 1$; we cannot get $1.0001^n$, $1.000001^n$,
+  \ldots{} for \emph{every} base.
 
   \bigskip
   \begin{block}{Strong ETH (SETH)}
@@ -111,20 +112,11 @@
 \end{frame}
 
 \begin{frame}{Why Everyone Used It}
-  ETH became the standard assumption for \alert{fine-grained} lower bounds:
-  ``if you could do better, you could solve 3-SAT in $2^{o(n)}$.''
+  ETH became the standard tool for \alert{fine-grained} lower bounds:
+  ``a faster algorithm would refute ETH.''
 
   \bigskip
-  Under ETH, none of these has a $2^{o(n)}$ algorithm:
-  \begin{itemize}
-    \item 3-Coloring, Hamiltonian Cycle, Independent Set, Vertex Cover;
-    \item and $k$-Clique has no $n^{o(k)}$ algorithm;
-    \item many planar problems have no $2^{o(\sqrt n)}$ algorithm.
-  \end{itemize}
-
-  \bigskip
-  Hundreds of papers state ``assuming ETH'' (and many more assume SETH).
-  Most experts believed it.
+  Hundreds of papers assume ETH or SETH. Most experts believed ETH holds.
 \end{frame}
 
 \begin{frame}{October 2026: ETH Is False}
@@ -134,56 +126,40 @@
 
   \bigskip
   \begin{itemize}
-    \item Found by AI: an internal OpenAI model and an internal Anthropic
-          Claude model, announced the same day (October 26, 2026), with
-          different algorithms.
-    \item Both proofs were checked in the \alert{Lean} proof assistant.
-    \item Impagliazzo and Paturi (who proposed ETH) and Ryan Williams are
-          leading the human verification.
-    \item The algorithms even \emph{count} the satisfying assignments.
+    \item Found by AI: internal OpenAI and Anthropic models, same day
+          (Oct 26), different algorithms.
+          \[
+            O(2^{n \cdot \frac{\log \log n}{\sqrt{\log n}}}) \quad\text{time}
+          \]
+    \item This is faster than $1.000000001^n$ as $\log \log n / \sqrt{\log n} \to 0$ for $n \to \infty$.
+    \item Both proofs checked in \alert{Lean}.
+    \item Human verification led by Impagliazzo, Paturi, and Williams.
   \end{itemize}
 
   \bigskip
-  The prompt given to OpenAI's model asked it to refute \emph{SETH}.
+  OpenAI's model was actually asked to refute \emph{SETH}.
 \end{frame}
 
 \begin{frame}{How Fast Is It?}
-  \textbf{In theory}: faster than $c^n$ for \alert{every} constant $c > 1$.
-  The savings are tiny: the exponent is $n$ divided by a power of
-  $\log n$ (up to $\log \log n$ factors).
+  \textbf{In theory}: beats $c^n$ for \alert{every} $c > 1$.
+  The exponent is roughly $n / \mathrm{polylog}(n)$.
 
   \bigskip
   \textbf{In practice}: never. The algorithms are \alert{galactic}.
   \begin{itemize}
-    \item A follow-up paper estimates that Anthropic's algorithm beats the
-          known algorithms only when the number of variables is around
-          $2^{8.6 \cdot 10^{9}}$.
-    \item The atoms in the observable universe: about $2^{266}$.
+    \item Anthropic's algorithm wins only for about
+          $2^{8.6 \cdot 10^{9}}$ variables.
+    \item Atoms in the observable universe: about $2^{266}$.
   \end{itemize}
 
   \bigskip
-  \textbf{The idea} (very roughly): count solutions algebraically, like a
-  permanent, using polynomial interpolation and Fourier analysis.
+  \textbf{Idea} (roughly): count solutions algebraically, via polynomial
+  interpolation and Fourier analysis.
 \end{frame}
 
 \begin{frame}{The Aftermath}
   \begin{itemize}
     \item \textbf{SETH falls too}, since SETH implies ETH.
-    \pause
-    \item \textbf{The lower bounds mostly survive.} ``ETH is Dead, Long Live
-          SH'' (MIT Hardness Group, Nov 2026): replace ETH by the weaker
-          \alert{Weak ETH}:
-          \[
-            \text{3-SAT is not solvable in time } 2^{n^{1 - \varepsilon}}
-            \text{ for any } \varepsilon > 0.
-          \]
-          They show it is equivalent to Stearns and Hunt's 1990
-          Satisfiability Hypothesis. Old lower bounds hold with the
-          exponent weakened ``ever so slightly''.
-    \pause
-    \item \textbf{New algorithms within days}: e.g.\ Exact-One Hitting Set
-          (one of Karp's 21 problems) in time $2^{o(r)} \cdot
-          \mathrm{poly}$, built on the new counting theorem.
   \end{itemize}
 \end{frame}
 
@@ -191,10 +167,8 @@
 \section{All-Pairs Shortest Paths}
 
 \begin{frame}{All-Pairs Shortest Paths (APSP)}
-  \textbf{Input}: a directed graph on $n$ vertices with integer edge weights
-  (no negative cycles).\\
-  \textbf{Output}: the shortest-path distance between \alert{every} pair of
-  vertices.
+  \textbf{Input}: a weighted directed graph on $n$ vertices.\\
+  \textbf{Output}: shortest distances between \alert{all} pairs.
 
   \bigskip
   \begin{tabular}{lll}
@@ -208,28 +182,21 @@
   \end{tabular}
 
   \bigskip
-  Sixty years of work shaved off only \emph{subpolynomial} factors. Nobody
-  could get $O(n^{2.999})$.
+  Sixty years: only \emph{subpolynomial} savings. No $O(n^{2.999})$.
 \end{frame}
 
 \begin{frame}{The APSP Hypothesis}
   \begin{block}{APSP Hypothesis}
-    APSP with integer weights in $\{-n^{c}, \ldots, n^{c}\}$ cannot be solved
-    in time $O(n^{3 - \varepsilon})$ for any $\varepsilon > 0$.
+    APSP with $\mathrm{poly}(n)$ integer weights needs $n^{3 - o(1)}$ time.
   \end{block}
 
   \bigskip
-  Many problems are \alert{equivalent} to APSP: a truly subcubic algorithm
-  for one gives one for all.
-  \begin{itemize}
-    \item the $(\min, +)$ matrix product;
-    \item negative triangle: is there a triangle of negative total weight?
-    \item graph radius, second shortest path, \ldots
-  \end{itemize}
+  Many problems are \alert{equivalent}: subcubic for one means subcubic
+  for many others problems.
 
   \bigskip
-  Together with SETH and 3SUM (next), one of the \alert{three pillars} of
-  fine-grained complexity.
+  With SETH and 3SUM: the \alert{three pillars} of fine-grained
+  complexity.
 \end{frame}
 
 \begin{frame}{October 2026: Truly Subcubic APSP}
@@ -239,29 +206,23 @@
 
   \bigskip
   \begin{itemize}
-    \item Alman and Vassilevska Williams (arXiv, Oct 5, 2026):
-          ``\alert{Claude}, an AI model developed by Anthropic, discovered
-          the algorithm''. The authors then simplified, strengthened and
-          extended it.
-    \item Deterministic, for polynomially bounded integer weights.
-    \item Main results verified by Claude in \alert{Lean}.
-    \item Refutes the APSP hypothesis, and speeds up every problem in the
-          APSP class.
+    \item Alman, Vassilevska Williams (Oct 5): the algorithm was
+          discovered by \alert{Claude}, then refined by the authors.
+    \item Deterministic; verified in \alert{Lean}.
+    \item Speeds up every problem in the APSP class.
   \end{itemize}
 
   \bigskip
-  \textbf{The key new tool}: a fast way to compute selected entries of a
-  product of a very ``thin'' pair of integer matrices.
+  \textbf{Key tool}: fast selected entries of a ``thin'' integer matrix
+  product.
 \end{frame}
 
 \begin{frame}{The Aftermath}
   \begin{itemize}
-    \item \textbf{9 days later}: Saha and Ye give a simpler algorithm for the
-          $(\min, +)$ product in $\tilde O(n^{2.9964})$.
-    \item \textbf{Real weights} (only additions and comparisons):
-          deterministic $O(n^{2.993})$ (Nov 2026).
-    \item Polynomial speedups for radius, second shortest path, tree edit
-          distance, \ldots
+    \item \textbf{9 days later}: simpler $(\min, +)$ product in
+          $\tilde O(n^{2.9964})$ (Saha, Ye).
+    \item \textbf{Real weights}: $O(n^{2.993})$ (Nov 2026).
+    \item Speedups for radius, tree edit distance, \ldots
   \end{itemize}
 \end{frame}
 
@@ -284,8 +245,7 @@
   \end{center}
 
   \bigskip
-  \textbf{Classic $O(n^2)$ algorithm}: sort; for each $a$, scan the rest
-  with two pointers from both ends looking for $b + c = -a$.
+  \textbf{Classic}: $O(n^2)$ with sorting and two pointers (next slide).
 
   \bigskip
   \begin{itemize}
@@ -296,24 +256,71 @@
   Again only \emph{logarithmic} savings.
 \end{frame}
 
+\begin{frame}{The Two-Pointer Algorithm}
+  Sort. Fix $a$; find $b + c = -a$ to its right.
+
+  \bigskip
+  \begin{center}
+  \begin{tikzpicture}[cell/.style={draw, minimum size=9mm, font=\small},
+      ptr/.style={-{Stealth[length=2.5mm]}, thick}]
+    \useasboundingbox (-0.8,-2.2) rectangle (10.4,1.3);
+    % step / left / right / comparison / action / pointer fill / action color
+    \foreach \s/\L/\R/\cmp/\act/\pf/\ac in {
+        1/1/6/{-3 + 9 = 6 < 7}/{too small: move $L$ right}/mOrange!40/mRed,
+        2/2/6/{1 + 9 = 10 > 7}/{too big: move $R$ left}/mOrange!40/mRed,
+        3/2/5/{1 + 5 = 6 < 7}/{too small: move $L$ right}/mOrange!40/mRed,
+        4/3/5/{2 + 5 = 7}/{found: $-7 + 2 + 5 = 0$}/mGreen!45/mGreen} {
+      \only<\s>{
+        \foreach \v [count=\i from 0] in {-7, -3, 1, 2, 4, 5, 9} {
+          % fill: a = blue, pointers = orange (green when found),
+          % discarded = gray, others = white
+          \pgfmathtruncatemacro{\st}{
+            \i == 0 ? 1 : ((\i == \L || \i == \R) ? 2 :
+            ((\i < \L || \i > \R) ? 3 : 0))}
+          \ifcase\st\relax
+            \node[cell] at (1.2*\i, 0) {$\v$};
+          \or
+            \node[cell, fill=mLightBlue!35] at (1.2*\i, 0) {$\v$};
+          \or
+            \node[cell, fill=\pf] at (1.2*\i, 0) {$\v$};
+          \or
+            \node[cell, fill=mGray!30, text=gray] at (1.2*\i, 0) {$\v$};
+          \fi
+        }
+        \node[font=\small, mLightBlue] at (0, 0.9) {$a$};
+        \draw[ptr, mOrange] (1.2*\L, -1.15) -- (1.2*\L, -0.55);
+        \node[font=\small\bfseries, mOrange] at (1.2*\L, -1.4) {$L$};
+        \draw[ptr, mOrange] (1.2*\R, -1.15) -- (1.2*\R, -0.55);
+        \node[font=\small\bfseries, mOrange] at (1.2*\R, -1.4) {$R$};
+        \node[anchor=west, font=\small] at (8.0, 0.25)
+          {$b + c = \cmp$};
+        \node[anchor=west, font=\small, text=\ac]
+          at (8.0, -0.35) {\act};
+        \node[font=\small] at (1.2*3, -2.0) {target $-a = 7$};
+      }
+    }
+  \end{tikzpicture}
+  \end{center}
+
+  \bigskip
+  Each step discards one element: $O(n^2)$ total.
+\end{frame}
+
 \begin{frame}{The 3SUM Hypothesis}
   \begin{block}{3SUM Hypothesis}
-    3SUM on $n$ integers cannot be solved in time $O(n^{2 - \varepsilon})$
-    for any $\varepsilon > 0$.
+    3SUM on $n$ integers needs $n^{2 - o(1)}$ time.
   \end{block}
 
   \bigskip
-  Gajentaan and Overmars (1995): many problems in \alert{computational
-  geometry} are 3SUM-hard, e.g.
+  Many \alert{geometry} problems are 3SUM-hard (Gajentaan, Overmars 1995):
   \begin{itemize}
-    \item given $n$ lines in the plane, do three meet in a point?
-    \item given $n$ points, are three of them on a line?
+    \item do three of $n$ lines meet in a point?
+    \item are three of $n$ points collinear?
     \item does a union of triangles have a hole?
   \end{itemize}
 
   \bigskip
-  Also used for lower bounds on dynamic graph algorithms and string
-  problems.
+  Also used for dynamic graph and string lower bounds.
 \end{frame}
 
 \begin{frame}{October 2026: Truly Subquadratic 3SUM}
@@ -323,13 +330,11 @@
 
   \bigskip
   \begin{itemize}
-    \item The \alert{same paper} as APSP (Alman, Vassilevska Williams, with
-          the algorithm found by Claude): both problems reduce to finding
-          triangles in sparse, lopsided graphs.
-    \item Deterministic for polynomially bounded integers; for real numbers,
-          $O(n^{1.998})$ expected time.
-    \item \textbf{One week later}: $n^{1.9945 + o(1)}$ (Majdoddin, written
-          with Claude).
+    \item \alert{Same paper} as APSP: both reduce to finding triangles
+          in sparse, lopsided graphs.
+    \item Reals: $O(n^{1.998})$ expected time.
+    \item \textbf{One week later}: $n^{1.9945 + o(1)}$ (Majdoddin, with
+          Claude).
   \end{itemize}
 
   \bigskip
@@ -349,23 +354,21 @@
 \section{Matrix Multiplication}
 
 \begin{frame}{Matrix Multiplication}
-  \textbf{Problem}: multiply two $n \times n$ matrices. The schoolbook method
-  uses $n^3$ multiplications.
+  \textbf{Problem}: multiply two $n \times n$ matrices. Schoolbook: $n^3$.
 
   \bigskip
-  \textbf{Strassen (1969)}: $2 \times 2$ matrices with $7$ multiplications
-  instead of $8$. Applied recursively: $O(n^{\log_2 7}) = O(n^{2.807})$.
+  \textbf{Strassen (1969)}: $2 \times 2$ with $7$ multiplications, not $8$.
+  Recursively: $O(n^{2.807})$.
 
   \bigskip
   \begin{block}{The exponent $\omega$}
-    $\omega$ = the smallest number such that $n \times n$ matrices can be
-    multiplied with $n^{\omega + o(1)}$ operations. We know
-    $2 \le \omega \le 3$.
+    The smallest $\omega$ with an $n^{\omega + o(1)}$ algorithm.
+    We know $2 \le \omega \le 3$.
   \end{block}
 
   \bigskip
-  Most researchers believe $\omega = 2$. Matrix multiplication sits inside
-  graph algorithms, linear algebra, APSP, \ldots
+  Most believe $\omega = 2$. It underlies graph algorithms, linear
+  algebra, \ldots
 \end{frame}
 
 \begin{frame}{Fifty Years of $\omega$}
@@ -386,22 +389,16 @@
   \end{tikzpicture}
   \end{center}
 
-  From Coppersmith and Winograd (1990, $2.3755$) to today ($2.3712$):
-  thirty-five years of tiny steps.
+  1990 to today: $2.3755 \to 2.3712$. Thirty-five years of tiny steps.
 \end{frame}
 
 \begin{frame}{AI Enters: Small Matrices}
   \begin{itemize}
-    \item \textbf{AlphaTensor} (DeepMind, 2022): reinforcement learning
-          finds new small schemes, e.g.\ $4 \times 4$ in $47$
-          multiplications over arithmetic mod $2$; $5 \times 5$ in $96$
-          (previously $98$).
-    \item \textbf{AlphaEvolve} (DeepMind, 2025): $4 \times 4$ in
-          \alert{$48$} multiplications over the complex numbers. Strassen
-          applied twice gives $49$.
-    \item \textbf{AlphaEvolve + humans} (Dupont et al.\ with Alman,
-          Vassilevska Williams, 2026): the exponent itself,
-          $\omega < 2.371177$.
+    \item \textbf{AlphaTensor} (2022): $4 \times 4$ in $47$ mults
+          (mod $2$); $5 \times 5$ in $96$ (was $98$).
+    \item \textbf{AlphaEvolve} (2025): $4 \times 4$ in \alert{$48$}
+          complex mults (Strassen: $49$).
+    \item \textbf{AlphaEvolve + humans} (2026): $\omega < 2.371177$.
   \end{itemize}
 
   \bigskip
@@ -433,16 +430,14 @@
       \end{center}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{OpenAI's claim}: multiply $n \times n$ complex matrices with
-      $O(n^{2.25 + \varepsilon})$ operations, for every $\varepsilon > 0$.
+      \textbf{OpenAI's claim}: complex matrix multiplication in
+      $O(n^{2.25 + \varepsilon})$.
 
       \medskip
       \begin{itemize}
-        \item Part of a bulk release of over $700$ AI-written manuscripts
-              (October 2026), with a Lean formalization.
-        \item The biggest jump since 1990: from $2.37$ to $2.25$.
-        \item Galactic: it beats Strassen only for astronomically large
-              matrices.
+        \item One of $700$+ AI-written papers; formalized in Lean.
+        \item Biggest jump since 1990: $2.37 \to 2.25$.
+        \item Galactic: beats Strassen only on astronomical sizes.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -455,13 +450,10 @@
 
   \bigskip
   \begin{itemize}
-    \item The only lower bound we ever had was the trivial $\omega \ge 2$,
-          and most people believed $\omega = 2$.
-    \item The argument (Nov 24): first prove a new lower bound for
-          \alert{element distinctness} (are all $n$ numbers different?).
-          A matrix multiplication algorithm with exponent below $9/4$ would
-          beat that lower bound: contradiction.
-    \item Not yet fully understood or verified by mathematicians.
+    \item Before: only the trivial $\omega \ge 2$.
+    \item Idea: a new lower bound for \alert{element distinctness};
+          $\omega < 9/4$ would beat it.
+    \item Not yet verified by mathematicians.
   \end{itemize}
 
   \bigskip
@@ -486,15 +478,17 @@
 \begin{frame}{Hardness of Approximation}
 
   \begin{itemize}
-    \item AI has proved to be somewhat super-human at connecting the dots based on a large corpus of papers and techniques.
+    \item AI is somewhat super-human at connecting ideas across papers.
     \pause
-    \item New results can be found much quicker with experts.
-    \pause 
-    \item Optimism: Speed up algorithm and complexity (and mathematics) research. 
+    \item With experts, new results come much faster.
     \pause
-    \item Tricky situations: Digesting overly complicated results, assigning credit, and fairness in computaional budgets.
-    \pause 
-    \item My take: It's never a better time to get into math and computer science as long as you are brave to work on hard problems. 
+    \item Optimism: faster progress in algorithms, complexity, and math.
+    \pause
+    \item Challenges: digesting complex proofs, assigning credit, unequal
+          compute budgets.
+    \pause
+    \item Never a better time to do math and CS, if you are brave enough
+          to tackle hard problems.
   \end{itemize}
 \end{frame}
 
